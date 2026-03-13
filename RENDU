@@ -1,0 +1,94 @@
+                      Mini-projet 1 : solveur DPLL récursif
+                             fichier RENDU
+                       
+
+********** à remplir obligatoirement **********
+
+**Un mini-projet sans fichier RENDU rempli ne recevra pas de note.**
+
+Date limite: le vendredi 25 octobre 2024 à 19:00
+
+Identité
+--------
+Nombre de binôme: **47**
+Nom, prénom 1: **Maxime MELKI**
+Nom, prénom 2: **Hugo GARCIA URDIALES**
+
+
+Questions sur votre code
+------------------------
+0. Avez-vous testé que `dune build` s'exécute sans erreurs ou warnings,
+   et que ensuite `dpll sudoku-4x4.cnf` donne la réponse attendue (voir
+   fichier README) ?
+
+**Oui, dune build s'éxecute sans erreurs ni avertissements, et nous avons bien testé via "dune exec dpll_solver ../examples/SAT/sudoku-4x4.cnf" dont l'output est :**
+
+**SAT**
+
+**-111 -112 113 -114 -121 -122 -123 124 -131 132 -133 -134 141 -142 -143 -144 -211 212 -213 -214 221 -222 -223 -224 -231 -232 -233 234 -241 -242 243 -244 311 -312 -313 -314 -321 322 -323 -324 -331 -332 333 -334 -341 -342 -343 344 -411 -412 -413 414 -421 -422 423 -424 431 -432 -433 -434 -441 442 -443 -444 0**
+
+**Ce qui coincide bien avec le résultat attendu.**
+
+---
+
+1. Avez-vous utilisé la fonction `filter_map` (donné dans dpll.ml)
+   dans votre implémentation de `simplifie` ? 
+   - Si oui, expliquez en quelques phrases en français comment vous
+     l'avez utilisée.
+   - Si non, expliquez en quelques phrases en français comment
+     fonctionne votre implémentation de `simplifie`.
+
+
+**Oui, nous avons utilisé filter_map pour filtrer les clauses une à une :**
+
+   **- Si la clause contient l alors on renvoie None car ainsi filter_map ne l'ajoutera pas à la liste retournée à la fin de la fonction**
+
+   **- Sinon, on renvoie Some de la clause filtree par la suppression des -l (car égaux à 0 donc obsolètes dans la disjonction), car elle fait partie des clauses à retourner**
+
+---
+
+2. Pour l'implémentation de `unitaire`, quelles sont les fonctions
+   auxiliaires que vous avez utilisées et/ou écrites ? (Par une
+   fonction auxiliaire, on entend ici soit une fonction d'une
+   bibliothèque, par exemple des fonctions comme `List.length`,
+   `List.rev_append`, ou une fonction `aux_unitaire` que vous avez
+   écrite vous-mêmes.) Expliquez en quelques phrases en français
+   comment ces fonctions auxiliaires sont utilisées dans votre
+   implémentation de la fonction `unitaire`.
+
+**Etant donné qu'une clause unitaire represente simplement une clause contenant un seul litéral, il suffit d'itérer sur la liste et de vérifier pour chaque clause si elle ne contient qu'un seul élément avec le pattern matching. Seulement, une clause du type (x V x) peut exister et représente dans ce cas une clause unitaire triviale mais ayant une taille > 1, échappant à la logique. Pour contrer cela, nous avons défini une fonction pour supprimer les doublons d'une clause et verifier sur cette clause filtrée s'il n'y a qu'un seul élément.**
+
+---
+
+3. Pour l'implémentation de `pur`, quelles sont les fonctions
+   auxiliaires que vous avez utilisées et/ou écrites ?  Expliquez en
+   quelques phrases en français comment ces fonctions auxiliaires sont
+   utilisées dans votre implémentation de la fonction `pur`.
+
+**Le fonctionnement de pur est assez trivial bien que non optimal :**
+
+**- Aplatir la liste de départ afin d'avoir tous les literaux à la suite grâce à List.flatten**
+
+**- Parcourir les literaux un à un en vérifiant que leur polarité inverse n'existe pas dans la liste entière grâce à List.mem -> si vrai alors renvoyer l'élément, sinon continuer**
+
+---
+
+4. Donnez un exemple d'une formule pour laquelle les deux fonctions
+   `solveur_split` et `solveur_dpll_rec` ont un comportement
+   différent, et expliquez les différences entre ces deux fonctions.
+
+**Nous pouvons par exemple prendre la formule f = [[1; 2]; [-1]; [3]]. Les deux fonctions sont correctes et renvoient le bon résultat SAT, mais la différence de méthode des deux est que split explore naïvement en choisisant toujours le premier litéral de la première clause, ce qui provoque ici l' exploration inutile d'une branche UNSAT avant de trouver la bonne solution. Dpll_rec quant à lui applique les règles strictes à la formule dpll et permet une exploration plus efficace notamment grâce à la propagation unitaire. La différence des deux est donc simplement que dpll rec à un fonctionnement moins naïf et plus structuré que split.**
+
+---
+5. Quelle a été votre méthodologie de test ?
+
+**Pour les tests, nous nous sommes basés sur les tests unitaires présents dans le dossier /test grâce à dune test, et nous avons aussi implémenté des tests unitaires pour les fonctions auxiliaires dans dpll.ml afin de garantir indépendamment les résultats. Nous avons par la suite bien testé et garanti le bon fonctionnement de dpll rec via l'execution des différents exemples SATs et UNSATs présents dans /examples grâce à "dune exec dpll_solver {exemple}" .**
+
+---
+6. Avez-vous d'autres remarques sur votre rendu ? (question optionnelle)
+
+**Nous aurions aimé aprofondir d'avantage l'optimisation des fonctionnement afin d'avoir un calcul plus efficace et gagner tous les points, mais nous nous sommes arrêté à une implémentation correcte.**
+
+---
+
+--fin du fichier RENDU--
